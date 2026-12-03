@@ -176,9 +176,7 @@ new #[Layout('layouts.app')] #[Title('Notepad')] class extends Component {
     </div>
 
     {{-- Main content --}}
- <div
-    class="m-5 grid grid-cols-1 gap-5 md:my-5 md:ms-2 md:me-5 lg:grid-cols-12"
->
+    <div class="m-5 grid grid-cols-1 gap-5 md:my-5 md:ms-2 md:me-5 lg:grid-cols-12">
         {{-- Sidebar --}}
         <section
             class="flex max-h-full min-h-0 flex-col overflow-hidden rounded-xl bg-white dark:bg-zinc-900 lg:col-span-4 xl:col-span-3">
@@ -251,9 +249,7 @@ new #[Layout('layouts.app')] #[Title('Notepad')] class extends Component {
         </section>
 
         {{-- Editor --}}
-    <section
-    class="flex flex-col rounded-xl bg-white dark:bg-zinc-900 lg:col-span-8 xl:col-span-9"
->
+        <section class="flex flex-col rounded-xl bg-white dark:bg-zinc-900 lg:col-span-8 xl:col-span-9">
             @if ($activeNoteId !== null)
                 <div
                     class="flex flex-col gap-4 border-b border-zinc-200 p-4 dark:border-zinc-700 sm:flex-row sm:items-center sm:justify-between">
@@ -273,30 +269,20 @@ new #[Layout('layouts.app')] #[Title('Notepad')] class extends Component {
                 </div>
 
                 <div class="space-y-4 p-4 sm:p-6">
-    <div>
-        <flux:input
-            wire:model.live.debounce.700ms="title"
-            placeholder="Judul catatan..."
-            maxlength="150"
-            class="text-lg"
-        />
-    </div>
+                    <div>
+                        <flux:input wire:model.live.debounce.700ms="title" placeholder="Judul catatan..."
+                            maxlength="150" class="text-lg" />
+                    </div>
 
-    <div>
-        <textarea
-            id="note-content"
-            wire:model.live.debounce.700ms="content"
-            placeholder="Mulai tulis catatan Anda di sini..."
-            rows="12"
-            class="min-h-[50vh] w-full resize-y rounded-lg border border-zinc-200 bg-white p-4 text-sm leading-7 text-zinc-800 outline-none transition focus:border-zinc-400 focus:ring-2 focus:ring-zinc-200 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-500 dark:focus:ring-zinc-800 field-sizing:content"
-        ></textarea>
-    </div>
+                    <textarea id="note-content" wire:model.live.debounce.700ms="content" placeholder="Mulai tulis catatan Anda di sini..."
+                        rows="4"
+                        class="w-full min-h-32 overflow-y-hidden resize-none rounded-lg border border-zinc-200 bg-white p-4 text-sm leading-7 text-zinc-800 outline-none transition focus:border-zinc-400 focus:ring-2 focus:ring-zinc-200 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-500 dark:focus:ring-zinc-800 field-sizing-content"></textarea>
 
-    <div class="flex items-center justify-between gap-3 text-xs text-zinc-400 dark:text-zinc-500">
-        <span>Catatan tersimpan otomatis saat Anda berhenti mengetik.</span>
-        <span>{{ mb_strlen($content) }} karakter</span>
-    </div>
-</div>
+                    <div class="flex items-center justify-between gap-3 text-xs text-zinc-400 dark:text-zinc-500">
+                        <span>Catatan tersimpan otomatis saat Anda berhenti mengetik.</span>
+                        <span>{{ mb_strlen($content) }} karakter</span>
+                    </div>
+                </div>
             @else
                 <div class="flex min-h-[50vh] flex-col items-center justify-center px-6 py-12 text-center">
                     <div class="mb-4 flex size-16 items-center justify-center rounded-2xl bg-zinc-100 dark:bg-zinc-800">
