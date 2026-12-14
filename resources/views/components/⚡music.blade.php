@@ -20,6 +20,8 @@ new class extends Component {
 
     public bool $showRequestListModal = false;
 
+    public ?int $editingRequestId = null;
+
     public string $requestNote = '';
 
     // Search
@@ -137,25 +139,77 @@ new class extends Component {
         $this->showRequestListModal = true;
     }
 
+    public function editRequest(int $requestId): void
+    {
+        $request = MusicRequest::query()->where('user_id', auth()->id())->where('status', 'pending')->findOrFail($requestId);
+
+        $this->resetValidation();
+
+        $this->editingRequestId = $request->id;
+        $this->requestNote = $request->note;
+
+        $this->showRequestListModal = false;
+        $this->showRequestModal = true;
+    }
+
     private function resetRequestForm(): void
     {
         $this->resetValidation();
 
-        $this->reset('requestNote');
+        $this->reset(['requestNote', 'editingRequestId']);
     }
 
     public function submitRequest(): void
     {
         $this->validate(
             [
-                'requestNote' => ['required', 'string', 'max:1000'],
+                'requestNote' => [
+                    'required',
+                    'string',
+                    'max:250',
+                    function (string $attribute, mixed $value, \Closure $fail): void {
+                        if (!is_string($value)) {
+                            return;
+                        }
+
+                        $parts = preg_split('/\s+-\s+/', trim($value));
+
+                        if ($parts === false || count($parts) !== 2 || trim($parts[0]) === '' || trim($parts[1]) === '') {
+                            $fail('Gunakan format Nama Artis - Judul Lagu. ' . 'Request hanya boleh untuk satu lagu.');
+                        }
+                    },
+                ],
             ],
             [
                 'requestNote.required' => 'Permintaan music wajib diisi.',
-
-                'requestNote.max' => 'Permintaan maksimal 1000 karakter.',
+                'requestNote.max' => 'Permintaan maksimal 250 karakter.',
             ],
         );
+
+        // Edit request yang masih pending.
+        if ($this->editingRequestId !== null) {
+            $request = MusicRequest::query()->where('user_id', auth()->id())->where('status', 'pending')->findOrFail($this->editingRequestId);
+
+            $request->update([
+                'note' => $this->requestNote,
+            ]);
+
+            $this->resetRequestForm();
+            $this->showRequestModal = false;
+
+            $this->dispatch('swal', type: 'success', title: 'Request Diperbarui', message: 'Request music berhasil diperbarui.');
+
+            return;
+        }
+
+        // Batasi maksimal 3 request pending saat membuat request baru.
+        $pendingRequests = MusicRequest::query()->where('user_id', auth()->id())->where('status', 'pending')->count();
+
+        if ($pendingRequests >= 3) {
+            $this->dispatch('swal', type: 'warning', title: 'Batas Request Tercapai', message: 'Anda hanya dapat memiliki maksimal 3 request music yang menunggu persetujuan admin.');
+
+            return;
+        }
 
         MusicRequest::create([
             'user_id' => auth()->id(),
@@ -164,10 +218,16 @@ new class extends Component {
         ]);
 
         $this->resetRequestForm();
-
         $this->showRequestModal = false;
 
         $this->dispatch('swal', type: 'success', title: 'Request Terkirim', message: 'Request music berhasil dikirim kepada admin.');
+    }
+
+    public function closeRequestModal(): void
+    {
+        $this->showRequestModal = false;
+
+        $this->resetRequestForm();
     }
 
     // Render
@@ -201,7 +261,9 @@ new class extends Component {
                 ->when($this->genre !== '', function ($query) {
                     $query->where('genre', $this->genre);
                 })
+                // Urutkan nama lagu A-Z sebelum pagination.
                 ->orderBy('title', 'asc')
+                ->orderBy('id', 'asc')
                 ->paginate(10);
         }
 
@@ -622,30 +684,41 @@ new class extends Component {
                                 </flux:text>
                             </div>
 
-                            @switch($request->status)
-                                @case('pending')
-                                    <flux:badge color="amber">
-                                        Menunggu
-                                    </flux:badge>
-                                @break
+                            <div class="flex shrink-0 items-center gap-2">
+                                @switch($request->status)
+                                    @case('pending')
+                                        <flux:badge color="amber">
+                                            Menunggu
+                                        </flux:badge>
+                                    @break
 
-                                @case('approved')
-                                    <flux:badge color="green">
-                                        Disetujui
-                                    </flux:badge>
-                                @break
+                                    @case('approved')
+                                        <flux:badge color="green">
+                                            Disetujui
+                                        </flux:badge>
+                                    @break
 
-                                @case('rejected')
-                                    <flux:badge color="red">
-                                        Ditolak
-                                    </flux:badge>
-                                @break
+                                    @case('rejected')
+                                        <flux:badge color="red">
+                                            Ditolak
+                                        </flux:badge>
+                                    @break
 
-                                @default
-                                    <flux:badge>
-                                        {{ ucfirst($request->status) }}
-                                    </flux:badge>
-                            @endswitch
+                                    @default
+                                        <flux:badge>
+                                            {{ ucfirst($request->status) }}
+                                        </flux:badge>
+                                @endswitch
+
+                                @if ($request->status === 'pending')
+                                    <flux:button type="button" wire:click="editRequest({{ $request->id }})"
+                                        variant="ghost" size="sm" icon="pencil-square"
+                                        aria-label="Edit request">
+                                        Edit
+                                    </flux:button>
+                                @endif
+                            </div>
+
                         </div>
                     </div>
                     @empty
@@ -677,29 +750,39 @@ new class extends Component {
             <form wire:submit="submitRequest" class="space-y-6">
                 {{-- Header --}}
                 <div>
+
                     <flux:heading size="lg">
-                        Request Music
+                        {{ $editingRequestId !== null ? 'Edit Request Music' : 'Request Music' }}
                     </flux:heading>
 
                     <flux:text class="mt-1">
-                        Sampaikan permintaan lagu kepada admin.
+                        {{ $editingRequestId !== null
+                            ? 'Perbarui catatan request music Anda.'
+                            : 'Sampaikan permintaan lagu kepada admin.' }}
                     </flux:text>
+
                 </div>
 
                 {{-- Request Note --}}
-                <flux:textarea wire:model="requestNote" label="Catatan" placeholder="Contoh: Mohon tambahkan lagu ini..."
-                    rows="4" />
+                <flux:textarea wire:model="requestNote" label="Nama Artis - Judul Lagu"
+                    placeholder="Contoh: Eminem - Lose Yourself" rows="3" required />
+
+                <flux:text class="text-xs text-zinc-500">
+                    Masukkan satu lagu dengan format Nama Artis - Judul Lagu.
+                    Contoh: Sheila on 7 - Melompat Lebih Tinggi
+                </flux:text>
 
                 {{-- Footer --}}
                 <div class="flex justify-end gap-2">
-                    <flux:button type="button" wire:click="$set('showRequestModal', false)">
+                    <flux:button type="button" wire:click="closeRequestModal">
                         Batal
                     </flux:button>
 
                     <flux:button type="submit" variant="primary" wire:loading.attr="disabled"
                         wire:target="submitRequest">
-                        Kirim Request
+                        {{ $editingRequestId !== null ? 'Simpan Perubahan' : 'Kirim Request' }}
                     </flux:button>
+
                 </div>
             </form>
         </flux:modal>
