@@ -2,7 +2,7 @@
 
 use App\Enums\CustomerStatus;
 use App\Models\Customer;
-use App\Livewire\Traits\WithSorting;
+use App\Traits\WithSorting;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -878,12 +878,10 @@ new class extends Component {
     | Render
     |--------------------------------------------------------------------------
     */
-
     public function render()
     {
-        $customers = auth()
-            ->user()
-            ->customers()
+        $customers = Customer::query()
+            ->where('user_id', auth()->id())
             ->with('statusAssignments')
             ->when($this->search, function ($query) {
                 $query->where(function ($query) {
@@ -906,7 +904,6 @@ new class extends Component {
             ->when($this->createdDate, function ($query) {
                 $query->whereDate('created_at', $this->createdDate);
             })
-            ->latest()
             ->orderBy($this->sortField, $this->sortDirection)
             ->paginate(10);
 
@@ -980,7 +977,7 @@ new class extends Component {
 
                     </div>
 
-                    <flux:button type="button" size="sm" variant="primary" color="cyan" icon="plus"
+                    <flux:button type="button" size="sm" variant="primary" color="rose" icon="plus"
                         wire:click="openManualCustomer">
                         Input Manual
                     </flux:button>
@@ -1006,7 +1003,7 @@ new class extends Component {
                         </span>
                     </div>
 
-                    <flux:button type="submit" variant="primary" color="violet" icon="arrow-up-tray">
+                    <flux:button type="submit" variant="primary" color="teal" icon="arrow-up-tray">
                         Import Customer
                     </flux:button>
 
@@ -1290,10 +1287,9 @@ new class extends Component {
                             </th>
 
                             {{-- CUSTOMER --}}
-                            <flux:table.column class="max-w-52 cursor-pointer whitespace-normal"
-                                wire:click="sortBy('name')">
-                                <div class="flex items-center gap-1">
-                                    <span class="max-w-40 whitespace-normal wrap-break-words">
+                            <flux:table.column class="max-w-52 whitespace-normal">
+                                <div class="flex cursor-pointer items-center gap-1" wire:click="sortBy('name')">
+                                    <span class="max-w-40 wrap-break-words whitespace-normal">
                                         Customer
                                     </span>
 
@@ -1304,8 +1300,8 @@ new class extends Component {
                             </flux:table.column>
 
                             {{-- DATE --}}
-                            <flux:table.column class="cursor-pointer" wire:click="sortBy('created_at')">
-                                <div class="flex items-center gap-1">
+                            <flux:table.column>
+                                <div class="flex cursor-pointer items-center gap-1" wire:click="sortBy('created_at')">
                                     Dibuat
 
                                     @include('components.sort-icon', [
@@ -1325,9 +1321,9 @@ new class extends Component {
                             </flux:table.column>
 
                             {{-- BRANCH --}}
-                            <flux:table.column class="cursor-pointer" wire:click="sortBy('branch')">
-                                <div class="flex items-center gap-1">
-                                    Cabang
+                            <flux:table.column>
+                                <div class="flex cursor-pointer items-center gap-1" wire:click="sortBy('branch')">
+                                    Dibuat
 
                                     @include('components.sort-icon', [
                                         'field' => 'branch',

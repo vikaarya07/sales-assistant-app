@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\Traits;
+namespace App\Traits;
 
 trait WithSorting
 {
@@ -28,8 +28,6 @@ trait WithSorting
             $this->sortDirection = 'asc';
         }
 
-        if (method_exists($this, 'resetPage')) {
-            $this->resetPage();
-        }
+        $this->resetPage();
     }
 }
