@@ -74,6 +74,9 @@ jobs:
                   password: ${{ secrets.FTP_PASSWORD }}
                   protocol: ftp
                   port: 21
+                  timeout: 180000
+                  security: loose
+                  log-level: verbose
                   server-dir: ./
                   local-dir: ./
                   dangerous-clean-slate: false
