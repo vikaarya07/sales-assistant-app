@@ -478,37 +478,37 @@ Info lebih lanjut:
 
                                     {{-- NAMA --}}
                                     <flux:button type="button" variant="ghost" size="sm"
-                                        data-message-variable="&#123;&#123;nama&#125;&#125;"
+                                        data-message-variable="&#123;&#123;Nama Nasabah&#125;&#125;"
                                         class="border border-indigo-200/70 bg-white/80 text-xs font-medium transition duration-200 hover:-translate-y-0.5 hover:bg-indigo-50 hover:shadow-md dark:border-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700">
-                                        @{{ nama }}
+                                        @{{ Nama Nasabah }}
                                     </flux:button>
 
                                     {{-- NOMOR KONTRAK --}}
                                     <flux:button type="button" variant="ghost" size="sm"
-                                        data-message-variable="&#123;&#123;nomor_kontrak&#125;&#125;"
+                                        data-message-variable="&#123;&#123;Nomor Kontrak&#125;&#125;"
                                         class="border border-indigo-200/70 bg-white/80 text-xs font-medium transition duration-200 hover:-translate-y-0.5 hover:bg-indigo-50 hover:shadow-md dark:border-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700">
-                                        @{{ nomor_kontrak }}
+                                        @{{ Nomor Kontrak }}
                                     </flux:button>
 
                                     {{-- NOMINAL --}}
                                     <flux:button type="button" variant="ghost" size="sm"
-                                        data-message-variable="&#123;&#123;nominal&#125;&#125;"
+                                        data-message-variable="&#123;&#123;Nominal&#125;&#125;"
                                         class="border border-indigo-200/70 bg-white/80 text-xs font-medium transition duration-200 hover:-translate-y-0.5 hover:bg-indigo-50 hover:shadow-md dark:border-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700">
-                                        @{{ nominal }}
+                                        @{{ Nominal }}
                                     </flux:button>
 
                                     {{-- CABANG --}}
                                     <flux:button type="button" variant="ghost" size="sm"
-                                        data-message-variable="&#123;&#123;cabang&#125;&#125;"
+                                        data-message-variable="&#123;&#123;Cabang&#125;&#125;"
                                         class="border border-indigo-200/70 bg-white/80 text-xs font-medium transition duration-200 hover:-translate-y-0.5 hover:bg-indigo-50 hover:shadow-md dark:border-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700">
-                                        @{{ cabang }}
+                                        @{{ Cabang }}
                                     </flux:button>
 
                                     {{-- NOMOR TELEPON --}}
                                     <flux:button type="button" variant="ghost" size="sm"
-                                        data-message-variable="&#123;&#123;nomor_telepon&#125;&#125;"
+                                        data-message-variable="&#123;&#123;Nomor Telepon&#125;&#125;"
                                         class="border border-indigo-200/70 bg-white/80 text-xs font-medium transition duration-200 hover:-translate-y-0.5 hover:bg-indigo-50 hover:shadow-md dark:border-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700">
-                                        @{{ nomor_telepon }}
+                                        @{{ Nomor Telepon }}
                                     </flux:button>
 
                                 </div>
@@ -539,23 +539,23 @@ Info lebih lanjut:
 
                                     {{-- SAPAAN WAKTU --}}
                                     <flux:button type="button" variant="ghost" size="sm"
-                                        data-message-variable="&#123;&#123;sapaan_waktu&#125;&#125;"
+                                        data-message-variable="&#123;&#123;Selamat pagi/siang/sore&#125;&#125;"
                                         class="border border-violet-200/70 bg-white/80 text-xs font-medium transition duration-200 hover:-translate-y-0.5 hover:bg-violet-50 hover:shadow-md dark:border-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700">
-                                        @{{ sapaan_waktu }}
+                                        @{{ Selamat pagi/siang/sore }}
                                     </flux:button>
 
                                     {{-- PANGGILAN --}}
                                     <flux:button type="button" variant="ghost" size="sm"
-                                        data-message-variable="&#123;&#123;panggilan&#125;&#125;"
+                                        data-message-variable="&#123;&#123;Bapak/Ibu&#125;&#125;"
                                         class="border border-violet-200/70 bg-white/80 text-xs font-medium transition duration-200 hover:-translate-y-0.5 hover:bg-violet-50 hover:shadow-md dark:border-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700">
-                                        @{{ panggilan }}
+                                        @{{ Bapak/Ibu }}
                                     </flux:button>
 
                                     {{-- PANGGILAN SINGKAT --}}
                                     <flux:button type="button" variant="ghost" size="sm"
-                                        data-message-variable="&#123;&#123;panggilan_singkat&#125;&#125;"
+                                        data-message-variable="&#123;&#123;pak/bu&#125;&#125;"
                                         class="border border-violet-200/70 bg-white/80 text-xs font-medium transition duration-200 hover:-translate-y-0.5 hover:bg-violet-50 dark:border-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700">
-                                        @{{ panggilan_singkat }}
+                                        @{{ pak/bu }}
                                     </flux:button>
 
                                 </div>

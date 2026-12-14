@@ -745,15 +745,15 @@ new class extends Component {
         $shortAddress = $this->address === 'Bapak' ? 'pak' : 'bu';
 
         $this->message = $customer->replaceTemplateVariables($template->content, [
-            '{{nama}}' => $customer->name,
-            '{{nomor_kontrak}}' => $customer->contract_number,
-            '{{nomor_telepon}}' => $customer->phone,
-            '{{nominal}}' => $customer->formatted_amount,
-            '{{cabang}}' => $customer->branch,
+            '{{Nama Nasabah}}' => $customer->name,
+            '{{Nomor Kontrak}}' => $customer->contract_number,
+            '{{Nomor Telepon}}' => $customer->phone,
+            '{{Nominal}}' => $customer->formatted_amount,
+            '{{Cabang}}' => $customer->branch,
 
-            '{{sapaan_waktu}}' => $this->greeting,
-            '{{panggilan}}' => $this->address,
-            '{{panggilan_singkat}}' => $shortAddress,
+            '{{Selamat pagi/siang/sore}}' => $this->greeting,
+            '{{Bapak/Ibu}}' => $this->address,
+            '{{pak/bu}}' => $shortAddress,
         ]);
 
         $this->originalMessage = $this->message;
@@ -1098,10 +1098,13 @@ new class extends Component {
                 </div>
 
                 {{-- Filters --}}
-                <div class="flex flex-wrap items-end gap-2">
-                    {{-- Tanggal --}}
-                    <div class="flex items-end gap-2">
-                        <flux:input type="date" wire:model.live="createdDate" label="Tanggal Dibuat" />
+                <div class="flex flex-col gap-4 md:flex-row md:items-end md:gap-3">
+
+                    {{-- TANGGAL DIBUAT --}}
+                    <div class="flex w-full items-end gap-2 md:w-auto">
+                        <div class="min-w-0 flex-1 md:w-52 md:flex-none">
+                            <flux:input type="date" wire:model.live="createdDate" label="Tanggal Dibuat" />
+                        </div>
 
                         @if ($createdDate)
                             <flux:button type="button" variant="ghost" icon="arrow-path"
@@ -1111,17 +1114,18 @@ new class extends Component {
                         @endif
                     </div>
 
-                    {{-- STATUS MULTI-SELECT --}}
+                    {{-- FILTER STATUS MULTI-SELECT --}}
                     <div wire:key="customer-status-filter" x-data="{ open: false }" x-on:click.outside="open = false"
-                        x-on:keydown.escape.window="open = false" class="flex flex-col gap-2">
-                        <span class="text-sm font-medium">
+                        x-on:keydown.escape.window="open = false" class="flex w-full flex-col gap-2 md:w-64">
+                        <span class="text-sm font-medium text-zinc-700 dark:text-zinc-200">
                             Status
                         </span>
 
-                        <div class="relative w-64">
+                        <div class="relative w-full">
+
                             {{-- TRIGGER --}}
-                            <flux:button type="button" variant="outline" x-on:click="open = !open"
-                                x-bind:aria-expanded="open">
+                            <flux:button type="button" variant="outline" class="w-full justify-between"
+                                x-on:click="open = !open" x-bind:aria-expanded="open">
                                 <span class="flex min-w-0 items-center gap-2">
                                     <flux:icon name="funnel" class="size-4 shrink-0 text-indigo-500" />
 
@@ -1148,18 +1152,19 @@ new class extends Component {
                                         <span class="text-xs font-semibold uppercase tracking-wide text-zinc-500">
                                             Filter Status
                                         </span>
+
                                         <div class="flex items-center justify-between gap-2">
                                             <span
                                                 class="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
                                                 {{ count($selectedStatuses) }}/{{ count($statuses) }}
                                             </span>
+
                                             <flux:button type="button" size="xs" variant="outline"
                                                 color="rose" icon="x-mark" wire:click="clearStatusFilter">
                                                 Hapus Semua
                                             </flux:button>
                                         </div>
                                     </div>
-
                                 </div>
 
                                 {{-- CHECKBOX LIST --}}
@@ -1194,10 +1199,10 @@ new class extends Component {
                                 </div>
                             </div>
                         </div>
-
                     </div>
 
                 </div>
+
             </div>
         </flux:card>
 
@@ -1331,12 +1336,12 @@ new class extends Component {
                             </flux:table.column>
 
                             {{-- STATUS --}}
-                            <flux:table.column>
+                            <flux:table.column align="center">
                                 Status
                             </flux:table.column>
 
                             {{-- ACTION --}}
-                            <flux:table.column align="end">
+                            <flux:table.column align="center">
                                 Action
                             </flux:table.column>
                         </tr>
@@ -1370,7 +1375,8 @@ new class extends Component {
                                                 {{ $customer->name }}
                                             </div>
 
-                                            <div class="mt-0.5 break-all font-mono text-xs text-zinc-500 whitespace-nowrap">
+                                            <div
+                                                class="mt-0.5 break-all font-mono text-xs text-zinc-500 whitespace-nowrap">
                                                 +{{ $customer->phone_normalized }}
                                             </div>
                                         </div>
@@ -1417,7 +1423,7 @@ new class extends Component {
                                 </td>
 
                                 {{-- STATUS --}}
-                                <td class="px-2 py-2">
+                                <td class="px-2 py-2 align-center">
                                     @php
                                         $statusOrder = array_flip(
                                             array_map(
@@ -1444,7 +1450,7 @@ new class extends Component {
 
                                     @if ($statusCount > 0)
                                         <div @class([
-                                            'grid w-fit gap-1',
+                                            'grid w-max gap-x-2 gap-y-1',
                                             'grid-cols-1' => $columns === 1,
                                             'grid-cols-2' => $columns === 2,
                                             'grid-cols-3' => $columns === 3,
@@ -1453,7 +1459,7 @@ new class extends Component {
                                                 <flux:badge size="xs"
                                                     wire:key="customer-{{ $customer->id }}-status-{{ $assignment->status->value }}"
                                                     :color="$assignment->status->color()"
-                                                    class="w-16 justify-center whitespace-nowrap text-[9px] font-bold! leading-tight">
+                                                    class="w-16 shrink-0 justify-center whitespace-nowrap text-[9px] font-bold! leading-tight">
                                                     {{ $assignment->status->label() }}
                                                 </flux:badge>
                                             @endforeach
@@ -1469,7 +1475,7 @@ new class extends Component {
                                 {{-- ACTION --}}
                                 <td class="px-2 py-2">
 
-                                    <div class="flex justify-end gap-2">
+                                    <div class="flex justify-center gap-2">
 
                                         {{-- CHAT --}}
                                         <flux:button size="sm" icon="chat-bubble-left-right" variant="primary"
